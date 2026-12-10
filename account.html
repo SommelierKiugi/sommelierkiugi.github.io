@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>계정 · 소믈리에 키우기</title><link rel="stylesheet" href="style.css">
+<style>.card{background:#fff;border:1px solid #e6dfd6;border-radius:14px;padding:20px;margin-top:18px}input{width:100%;padding:12px;font-size:16px;border:1px solid #d9c8b2;border-radius:10px;margin:6px 0 10px}button{width:100%;padding:13px;font-size:16px;border:0;border-radius:10px;background:#7a2338;color:#fff;font-weight:700}button:disabled{opacity:.5}.err{color:#b3261e;font-size:14px;min-height:1.2em}.ok{color:#1e7a3c}</style></head>
+<body><main><h1>소믈리에 키우기</h1><p class="sub">계정 확인</p>
+<div class="card" id="box"><p>확인하는 중이에요…</p></div>
+<footer>문의: <a href="mailto:dltmdwn1092@naver.com">dltmdwn1092@naver.com</a> · <a href="privacy.html">개인정보처리방침</a></footer></main>
+<script src="supabase.js"></script>
+<script>
+var URL_='https://lhtyqkafjojaloiobjhq.supabase.co',KEY='sb_publishable_smpD3tBF6P_vU9FmxWv6pA_WPF44-Yk';
+var box=document.getElementById('box'),h=location.hash,q=new URLSearchParams(h.slice(1)),qs=new URLSearchParams(location.search);
+var type=q.get('type')||qs.get('type'),errd=q.get('error_description')||qs.get('error_description');
+function show(html){box.innerHTML=html}
+var done='<p class="ok"><b>완료됐어요.</b></p><p>이제 소믈리에 키우기 앱으로 돌아가 로그인해 주세요. 이 창은 닫아도 돼요.</p>';
+if(errd){show('<p class="err"><b>링크를 확인하지 못했어요.</b></p><p>링크가 만료됐거나 이미 사용됐어요. 앱에서 메일을 다시 받아 주세요.</p><p class="small" style="color:#888">'+errd.replace(/[<>&]/g,'')+'</p>')}
+else{var sb=supabase.createClient(URL_,KEY,{auth:{persistSession:false,detectSessionInUrl:true}});
+ sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;
+  if(!s){show('<p class="err"><b>링크를 확인하지 못했어요.</b></p><p>앱에서 메일을 다시 받아 주세요.</p>');return}
+  if(type==='recovery'){show('<h2 style="margin-top:0">새 비밀번호 정하기</h2><label>새 비밀번호 (6자 이상)<input type="password" id="p1" autocomplete="new-password"></label><label>한 번 더<input type="password" id="p2" autocomplete="new-password"></label><div class="err" id="e"></div><button id="b">비밀번호 바꾸기</button>');
+   document.getElementById('b').onclick=function(){var a=document.getElementById('p1').value,c=document.getElementById('p2').value,e=document.getElementById('e'),b=this;
+    if(a.length<6){e.textContent='6자 이상으로 적어 주세요.';return}if(a!==c){e.textContent='두 비밀번호가 달라요.';return}
+    b.disabled=true;e.textContent='';sb.auth.updateUser({password:a}).then(function(x){if(x.error){b.disabled=false;e.textContent='바꾸지 못했어요. ('+x.error.message+')';return}sb.auth.signOut();show(done)})}}
+  else{show(done)}
+  history.replaceState(null,'',location.pathname)})}
+</script></body></html>
